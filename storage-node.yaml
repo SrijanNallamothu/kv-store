@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: storage-node
+  namespace: kv-store
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: storage-node
+
+  template:
+    metadata:
+      labels:
+        app: storage-node
+
+    spec:
+      containers:
+        - name: storage-node
+
+          image: 254405569514.dkr.ecr.ap-south-2.amazonaws.com/kv-storage-node:latest
+
+          ports:
+            - containerPort: 4001
+
+          env:
+            - name: NODE_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+
+            - name: PORT
+              value: "4001"
+
+---
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: storage-node-service
+  namespace: kv-store
+
+spec:
+  selector:
+    app: storage-node
+
+  ports:
+    - protocol: TCP
+      port: 4001
+      targetPort: 4001

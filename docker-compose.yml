@@ -1,0 +1,82 @@
+version: "3.9"
+
+services:
+  gateway:
+    build: ./services/gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - node1
+      - node2
+      - node3
+
+  node1:
+    build: ./services/storage-node
+    environment:
+      NODE_ID: node1
+      PORT: 4001
+      POSTGRES_HOST: postgres1
+      POSTGRES_DB: kvstore1
+    ports:
+      - "4001:4001"
+    depends_on:
+      - postgres1
+      - redis
+
+  node2:
+    build: ./services/storage-node
+    environment:
+      NODE_ID: node2
+      PORT: 4002
+      POSTGRES_HOST: postgres2
+      POSTGRES_DB: kvstore2
+    ports:
+      - "4002:4002"
+    depends_on:
+      - postgres2
+      - redis
+
+  node3:
+    build: ./services/storage-node
+    environment:
+      NODE_ID: node3
+      PORT: 4003
+      POSTGRES_HOST: postgres3
+      POSTGRES_DB: kvstore3
+    ports:
+      - "4003:4003"
+    depends_on:
+      - postgres3
+      - redis
+
+  redis:
+    image: redis:7
+    ports:
+      - "6380:6379"
+
+  postgres1:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: kvstore1
+    ports:
+      - "5439:5432"
+
+  postgres2:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: kvstore2
+    ports:
+      - "5431:5432"
+
+  postgres3:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: kvstore3
+    ports:
+      - "5438:5432"

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: storage-node-headless
+  namespace: kv-store
+
+spec:
+  clusterIP: None
+
+  selector:
+    app: storage-node
+
+  ports:
+    - port: 4001
+      name: raft

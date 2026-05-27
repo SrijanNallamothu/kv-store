@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: StatefulSet
+
+metadata:
+  name: storage-node
+  namespace: kv-store
+
+spec:
+  serviceName: storage-node-headless
+
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: storage-node
+
+  template:
+    metadata:
+      labels:
+        app: storage-node
+
+    spec:
+      containers:
+        - name: storage-node
+
+          image: 254405569514.dkr.ecr.ap-south-2.amazonaws.com/kv-storage-node:latest
+
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 4001
+
+          # env:
+          #   - name: NODE_ID
+          #     valueFrom:
+          #       fieldRef:
+          #         fieldPath: metadata.name
+
+          #   - name: PORT
+          #     value: "4001"
+
+          #   - name: REDIS_HOST
+          #     value: redis
+
+          #   - name: POSTGRES_HOST
+          #     value: postgres
+
+          env:
+            - name: NODE_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+
+            - name: PORT
+              value: "4001"
+
+            - name: REDIS_HOST
+              value: "clustercfg.distributed-kv-redis.0i5ohp.aps2.cache.amazonaws.com"
+
+            - name: POSTGRES_HOST
+              value: "distributed-kv-store.chm0622gmjul.ap-south-2.rds.amazonaws.com"
+
+            - name: POSTGRES_USER
+              value: "postgres"
+
+            - name: POSTGRES_PASSWORD
+              value: "password"
+
+---
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: storage-node-service
+  namespace: kv-store
+
+spec:
+  selector:
+    app: storage-node
+
+  ports:
+    - protocol: TCP
+      port: 4001
+      targetPort: 4001
