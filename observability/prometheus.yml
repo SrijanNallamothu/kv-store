@@ -1,7 +1,0 @@
-global:
-  scrape_interval: 15s
-
-scrape_configs:
-  - job_name: "distributed-kv-store"
-    static_configs:
-      - targets: ["node1:4001", "node2:4002", "node3:4003"]
